@@ -29,7 +29,7 @@ The project focuses on authentication log analysis, failed login monitoring, sec
 - Identify failed authentication events.
 - Aggregate failed login attempts by username.
 - Investigate accounts generating repeated authentication failures.
-- Develop a centralized security monitoring dashboard.
+- Create a centralized security monitoring dashboard.
 - Configure a scheduled alert for suspicious authentication activity.
 - Document investigation findings and detection limitations.
 
@@ -97,6 +97,8 @@ The dashboard displays failed authentication counts for the john and admin accou
 
 This visualization supports initial SOC monitoring and helps identify accounts requiring further investigation.
 
+The original dashboard screenshot is included in the project report.
+
 ## 4. Scheduled Alert Configuration
 
 A scheduled alert was configured in Splunk Cloud to support suspicious authentication monitoring.
@@ -115,13 +117,13 @@ A scheduled alert was configured in Splunk Cloud to support suspicious authentic
 
 ### Alert Validation Status
 
-The original investigation evidence confirms that the alert was configured and enabled.
+The original investigation evidence confirms that the scheduled alert was configured and enabled.
 
 However, the screenshot displays no fired events for this alert.
 
 The saved alert search, search lookback period, and minimum failed-login threshold are not visible in the available evidence.
 
-Successful alert triggering and end-to-end validation remain future improvements.
+Successful alert triggering and end-to-end alert validation remain future improvements.
 
 ## 5. SOC Analyst Assessment
 
@@ -135,10 +137,11 @@ Successful alert triggering and end-to-end validation remain future improvements
 | Classification | Authentication Failures Requiring Context |
 | Malicious Activity | Not Confirmed |
 | Account Compromise | Not Confirmed |
+| Recommended Action | Further Investigation |
 
 The observed authentication failure counts warrant additional investigation in a production environment.
 
-Additional authentication timestamps, source IP addresses, endpoint information, and user activity context would be required to determine whether the activity represents legitimate authentication errors or malicious password-guessing attempts.
+Additional authentication timestamps, source IP addresses, endpoint information, and user activity context would be required to distinguish legitimate authentication errors from potential password-guessing activity.
 
 ## 6. MITRE ATT&CK Mapping
 
@@ -157,14 +160,14 @@ Reference: [MITRE ATT&CK - Brute Force](https://attack.mitre.org/techniques/T111
 
 ## 7. Recommended SOC Investigation
 
-If similar activity were observed in a production environment:
+If similar authentication activity were observed in a production environment:
 
 1. Review the affected accounts and authentication history.
 2. Investigate authentication timestamps and source IP addresses.
-3. Determine whether failed login activity occurred within a suspicious time window.
+3. Determine whether failures occurred within a suspicious time window.
 4. Check for successful authentication following repeated failures.
 5. Review endpoint and identity security telemetry.
-6. Validate whether the activity was legitimate.
+6. Validate whether the observed activity was legitimate.
 7. Escalate suspicious activity when supported by additional evidence.
 8. Document investigation findings and recommended response actions.
 
@@ -172,42 +175,65 @@ These actions are recommendations only. No production remediation or incident re
 
 ## 8. Potential False Positives
 
-Repeated authentication failures may result from:
+Repeated authentication failures may result from legitimate activity, including:
 
 - Incorrect password entry.
 - Expired passwords.
 - Outdated stored credentials.
 - Misconfigured applications or services.
 - Automated authentication retries.
-- Legitimate administrative activities.
+- Legitimate administrative activity.
+
+Additional context is required before classifying authentication activity as malicious.
 
 ## 9. Detection Limitations
 
 - The original SPL query aggregates failures across the selected search range.
-- The query does not include a defined time-based detection window.
+- The original query does not include a defined time-based detection window.
 - Source IP addresses and endpoint details are not included in the query output.
-- The original log source and account privileges are not independently established.
+- The underlying log source and account privileges are not independently established.
 - The saved alert search and minimum failure threshold are not available in the evidence.
 - Successful alert triggering has not been demonstrated.
 - The available evidence does not establish malicious intent or account compromise.
 
 ## 10. Project Documentation
 
-The project report contains the original SPL query output, observed authentication results, security monitoring dashboard, scheduled alert configuration, and investigation assessment.
+The following resources document the Splunk Cloud investigation, authentication monitoring, dashboard development, scheduled alert configuration, and SPL detection queries.
 
-**[View Full Splunk Cloud SOC Home Lab Report (PDF)](./Splunk_Cloud_SOC_Home_Lab_Report_Updated.pdf)**
+| Resource | Description |
+|---|---|
+| [Full Project Report (PDF)](./Splunk_Cloud_SOC_Home_Lab_Report_Updated.pdf) | Investigation findings, three original evidence screenshots, dashboard visualization, and alert configuration |
+| [Reusable SPL Queries](./queries/splunk-cloud-queries.md) | Authentication monitoring, account investigation, and proposed threshold-based detection queries |
 
-## 11. Future Improvements
+## 11. Reusable SPL Detection Queries
+
+The project includes separate SPL query documentation to support repeatable security monitoring and investigation.
+
+| Query | Purpose | Validation Status |
+|---|---|---|
+| Failed Authentication Events | Identify failed authentication records | Basic search component |
+| Failed Login Attempts by Username | Aggregate authentication failures by account | Original tested query |
+| Time-Based Failed Login Monitoring | Visualize failed authentication activity over time | Pending Validation |
+| Threshold-Based Alert Detection | Identify repeated failures within fixed five-minute intervals | Pending Validation |
+| Targeted Account Investigation | Investigate failed authentication activity for a selected account | Pending Validation |
+
+[View Complete SPL Monitoring Queries](./queries/splunk-cloud-queries.md)
+
+The proposed detection enhancements require testing and validation before operational use.
+
+## 12. Future Improvements
 
 - Implement time-based authentication monitoring.
 - Add configurable failed-login detection thresholds.
 - Investigate source IP addresses and affected hosts.
 - Correlate failed authentication with subsequent successful authentication.
+- Validate enhanced SPL detection queries.
+- Review the original saved alert search and lookback period.
 - Validate the scheduled alert using controlled test events.
-- Confirm alert execution through Triggered Alerts.
+- Confirm successful alert execution through Triggered Alerts.
 - Tune detection logic to reduce false positives.
 
-## 12. Skills Demonstrated
+## 13. Skills Demonstrated
 
 - Security Information and Event Management (SIEM)
 - Splunk Cloud
@@ -215,28 +241,45 @@ The project report contains the original SPL query output, observed authenticati
 - Authentication Log Analysis
 - Security Monitoring
 - Data Aggregation
-- Dashboard Development
+- Security Dashboard Development
 - Scheduled Alert Configuration
 - SOC Investigation Fundamentals
 - Security Investigation Documentation
 
+## Repository Structure
+
+```text
+SOC-Analyst-Home-Lab-Splunk/
+├── README.md
+├── Splunk_Cloud_SOC_Home_Lab_Report_Updated.pdf
+└── queries/
+    └── splunk-cloud-queries.md
+```
+
+The repository contains structured project documentation, supporting investigation evidence embedded within the PDF report, and reusable SPL monitoring queries.
+
 ## Project Outcome
 
-This project demonstrates foundational SOC Analyst Level 1 competencies through Splunk Cloud authentication monitoring, SPL query execution, dashboard visualization, and scheduled alert configuration.
+This project demonstrates foundational SOC Analyst Level 1 competencies through Splunk Cloud authentication monitoring, SPL query execution, dashboard visualization, scheduled alert configuration, and investigation documentation.
 
 ### Key Results
 
 - Analyzed 21 failed authentication events.
 - Identified two accounts associated with failed authentication.
+- Investigated the account with the highest failed login count.
 - Created a failed login monitoring dashboard.
 - Configured and enabled an hourly scheduled alert.
-- Documented investigation findings and detection limitations.
+- Documented original investigation evidence in a professional PDF report.
+- Developed supplementary SPL queries for further lab testing.
+- Documented detection limitations and recommended investigation actions.
 
 ## Disclaimer
 
 This project was conducted in a controlled cybersecurity learning environment for educational and professional portfolio development purposes.
 
-The findings do not establish an actual security breach or confirmed account compromise.
+The findings do not establish an actual organizational security breach, confirmed malicious activity, or account compromise.
+
+Additional detection queries require validation. Successful alert triggering and production incident response were not demonstrated.
 
 ## Author
 
@@ -252,4 +295,5 @@ Entry-Level Cybersecurity | Security Operations | Threat Detection
 - [Portfolio](https://fhariyaz0802-dev.github.io/portfolio-site/)
 - [GitHub](https://github.com/fhariyaz0802-dev)
 - [TryHackMe](https://tryhackme.com/p/fhariyazabdul)
+
 
